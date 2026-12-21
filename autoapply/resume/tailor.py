@@ -221,7 +221,8 @@ def compile_pdf(tex_path: Path) -> tuple[Path | None, int, str]:
     """Run pdflatex twice. Returns (pdf path or None, pages, error)."""
     for _ in range(2):
         p = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", tex_path.name],
-                           cwd=tex_path.parent, capture_output=True, text=True, timeout=120)
+                           cwd=tex_path.parent, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=120)
     pdf = tex_path.with_suffix(".pdf")
     pages = pdf_pages(pdf, p.stdout)
     for ext in (".aux", ".log", ".out"):

@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .config import BROWSER_ENGINE, BROWSER_PROFILE_DIR
+from .platform_compat import kill_browser_hint
 
 CHROME_APP = Path("/Applications/Google Chrome.app")
 
@@ -32,7 +33,7 @@ def pipeline_browser(headless: bool = False):
                 raise RuntimeError(
                     "Could not start the pipeline's Chromium. If it says the browser is missing, run:  "
                     "python -m playwright install chromium   Otherwise the profile may be in use by another "
-                    "window: quit it with  pkill -f job_pipeline/browser-profile  and try again.\n"
+                    "window: quit it with  " + kill_browser_hint() + "  and try again.\n"
                     f"Chromium said: {e}") from e
         elif BROWSER_ENGINE in ("webkit", "safari"):
             # Playwright's WebKit build: the engine Safari is built on (not the Safari app itself).
@@ -52,7 +53,7 @@ def pipeline_browser(headless: bool = False):
                 raise RuntimeError(
                     "Could not start the pipeline's Firefox. If it says the browser is missing, run:  "
                     "python -m playwright install firefox   Otherwise the profile may be in use by another "
-                    "window: quit it with  pkill -f job_pipeline/browser-profile  and try again.\n"
+                    "window: quit it with  " + kill_browser_hint() + "  and try again.\n"
                     f"Firefox said: {e}") from e
         elif not CHROME_APP.exists():
             ctx = p.chromium.launch_persistent_context(**kwargs)                     # bundled Chromium
@@ -62,7 +63,7 @@ def pipeline_browser(headless: bool = False):
             except Exception as e:
                 raise RuntimeError(
                     "Could not start the pipeline's Chrome. Most often the profile is in use by another "
-                    "window: quit it with  pkill -f job_pipeline/browser-profile  and try again.\n"
+                    "window: quit it with  " + kill_browser_hint() + "  and try again.\n"
                     f"Chrome said: {e}") from e
         try:
             yield ctx

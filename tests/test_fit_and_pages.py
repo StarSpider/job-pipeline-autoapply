@@ -35,7 +35,7 @@ def test_page_count_falls_back_to_the_pdf(tmp_path):
 def test_read_back_accepts_reformatted_phone_numbers():
     from autoapply.forms.page import Field, PlanItem, read_back_ok
     item = PlanItem(Field(uid="f1", label="Phone*", type="text", options=[], required=True), value="9000000000")
-    assert read_back_ok(item, "91027 24301")
+    assert read_back_ok(item, "90000 00000")
     assert read_back_ok(item, "+91 9000000000") is False   # a different number must still fail
     assert not read_back_ok(item, "")
 

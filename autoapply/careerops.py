@@ -16,13 +16,13 @@ from __future__ import annotations
 
 import os
 import re
-import signal
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 from .jobid import normalize_url
+from .platform_compat import bash_exe, kill_tree, popen_group_kwargs
 
 
 # The archived JD is always the last section of a report, and it often contains "##" headings of
@@ -128,7 +128,7 @@ class CareerOps:
         """Run a career-ops command, ending it cleanly if Stop is pressed while it works."""
         self.log.step(f"career-ops: {what}", stage="Score")
         p = subprocess.Popen(cmd, cwd=self.dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                             env=self._env(), start_new_session=True)
+                             encoding="utf-8", errors="replace", env=self._env(), **popen_group_kwargs())
         waited = 0.0
         while True:
             try:
@@ -142,11 +142,11 @@ class CareerOps:
                     except Exception:
                         pass                       # progress is only shown, never allowed to break a run
                 if self.should_stop() or waited >= self.timeout_s:
-                    os.killpg(os.getpgid(p.pid), signal.SIGTERM)   # the whole worker tree, not just bash
+                    kill_tree(p)   # the whole worker tree, not just bash
                     try:
                         p.communicate(timeout=20)
                     except subprocess.TimeoutExpired:
-                        os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+                        kill_tree(p, force=True)
                         p.communicate()
                     why = "stopped by you" if self.should_stop() else "timed out"
                     self.log.step(f"career-ops: {what} {why}", stage="Score", ok=False)
@@ -252,7 +252,7 @@ class CareerOps:
         if added:
             tsv.write_text("\n".join(lines) + "\n")
         self.log.step(f"career-ops: {added} new job(s) queued for scoring", stage="Score")
-        cmd = ["bash", "batch/batch-runner.sh", "--mode", "match"]
+        cmd = [bash_exe(), "batch/batch-runner.sh", "--mode", "match"]
         if (self.dir / "browser-extract.mjs").exists():
             # JS-rendered portals (Oracle, Workday) return nothing to career-ops' curl prefetch;
             # its own browser extraction reads them. career-ops itself is never modified.
@@ -323,7 +323,7 @@ class CareerOps:
         if not jd_text.strip() or not prompt_file.exists():
             return None
         num = subprocess.run(["node", "reserve-report-num.mjs"], cwd=self.dir, capture_output=True, text=True,
-                             env=self._env()).stdout.strip() or "900"
+                             encoding="utf-8", errors="replace", env=self._env()).stdout.strip() or "900"
         jd_file = self.dir / "batch" / f".pipeline-jd-{num}.md"
         header = f"# {role or 'Role'}\n**Company:** {company}\n**URL:** {url}\n\n"
         jd_file.write_text(header + jd_text)

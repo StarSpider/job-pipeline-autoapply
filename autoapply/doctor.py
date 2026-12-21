@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from .config import (BROWSER_PROFILE_DIR, OAUTH_CLIENT_FILE, PROJECT_DIR, TOKEN_FILE, load_state)
+from .platform_compat import install_hint
 
 OK, BAD, WARN = "OK  ", "FIX ", "NOTE"
 
@@ -26,11 +27,11 @@ def check() -> int:
 
     # ---- step 2: Python and packages
     v = sys.version_info
-    ok &= _line(OK if v >= (3, 11) else BAD, "2", f"Python {v.major}.{v.minor}", "brew install python@3.12, then recreate .venv")
+    ok &= _line(OK if v >= (3, 11) else BAD, "2", f"Python {v.major}.{v.minor}", install_hint("python"))
     missing = [m for m in ("gspread", "googleapiclient", "google_auth_oauthlib", "playwright", "anthropic",
                            "fastapi", "uvicorn") if importlib.util.find_spec(m) is None]
     ok &= _line(OK if not missing else BAD, "2", "Python packages" + (f" missing: {', '.join(missing)}" if missing else ""),
-                "source .venv/bin/activate && pip install -r requirements.txt")
+                install_hint("pkgs"))
 
     # ---- step 3: browsers
     chrome = Path("/Applications/Google Chrome.app").exists()
@@ -47,13 +48,13 @@ def check() -> int:
     # ---- step 4: LaTeX
     tex = shutil.which("pdflatex")
     if not tex:
-        ok &= _line(BAD, "4", "pdflatex not found", "brew install --cask basictex, open a new terminal, then step 4's tlmgr line")
+        ok &= _line(BAD, "4", "pdflatex not found", install_hint("latex"))
     else:
         tmpl = PROJECT_DIR / "templates" / "Resume_Template.tex"
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "t.tex").write_text(tmpl.read_text())
             r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "t.tex"], cwd=d,
-                               capture_output=True, text=True, timeout=120)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
             good = r.returncode == 0 and (Path(d) / "t.pdf").exists()
             err = next((l for l in r.stdout.splitlines() if l.startswith("!") or ".sty' not found" in l), "")
         ok &= _line(OK if good else BAD, "4", "Resume template compiles" if good else f"Template does not compile: {err}",
@@ -61,7 +62,7 @@ def check() -> int:
 
     # ---- step 5: Anthropic key
     ok &= _line(OK if os.environ.get("ANTHROPIC_API_KEY") else BAD, "5", "ANTHROPIC_API_KEY set",
-                "echo 'export ANTHROPIC_API_KEY=sk-ant-...' >> ~/.zshrc && source ~/.zshrc")
+                install_hint("apikey"))
 
     # ---- steps 6-7: Google
     ok &= _line(OK if OAUTH_CLIENT_FILE.exists() else BAD, "6", "Google OAuth client file",
@@ -100,9 +101,9 @@ def check() -> int:
                 "python -m autoapply browser-login")
 
     # ---- step 10: career-ops and its tools
-    ok &= _line(OK if shutil.which("node") else BAD, "10", "Node.js (career-ops)", "brew install node")
+    ok &= _line(OK if shutil.which("node") else BAD, "10", "Node.js (career-ops)", install_hint("node"))
     ok &= _line(OK if shutil.which("claude") else BAD, "10", "Claude Code CLI (career-ops scoring)",
-                "curl -fsSL https://claude.ai/install.sh | bash")
+                install_hint("claude"))
 
     # ---- step 13: panel
     ok &= _line(OK if (PROJECT_DIR / "panel" / "dist" / "index.html").exists() else BAD, "13", "Control panel page built",

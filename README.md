@@ -9,7 +9,7 @@ builds a tailored resume PDF for each good match, fills in the application form 
 
 ## What it does
 
-1. **Finds jobs** from company career portals (career-ops scan, installed with `npx @santifer/career-ops init`) and,
+1. **Finds jobs** from company career portals ([career-ops](https://github.com/career-ops-hq/career-ops) scan) and,
    optionally, LinkedIn job lists (off by default; set `LinkedIn = NO` in Settings to keep it off).
 2. **Scores each job** (career-ops score, ATS match, hiring-manager view) and skips weak matches, jobs that need
    more experience than you have, and sites you never want to use.
@@ -28,13 +28,31 @@ Portals that need a human (Oracle HCM, njoyn, Hirist, Indeed) are marked **Manua
 
 | Needs | Notes |
 | --- | --- |
-| macOS or Linux | Developed on macOS (Apple Silicon). Notifications use macOS. |
+| macOS, Linux or Windows 10/11 | Developed on macOS (Apple Silicon). Windows is supported, see [Windows](#windows). Notifications work on all three. |
 | Python 3.11+ | `python3 --version` |
 | Node.js 18+ | For the control panel build and for career-ops |
-| LaTeX (`pdflatex`) | For resume PDFs. macOS: `brew install --cask basictex` then `sudo tlmgr install lmodern enumitem titlesec xcolor colortbl hyperref` |
+| LaTeX (`pdflatex`) | For resume PDFs. macOS: `brew install --cask basictex` then `sudo tlmgr install lmodern enumitem titlesec xcolor colortbl hyperref`. Windows: MiKTeX (`winget install MiKTeX.MiKTeX`). Linux: `sudo apt install texlive-latex-extra lmodern` |
 | A Google account | Sheet, Gmail (verification codes) and Docs (run log) through your own OAuth client |
 | Anthropic API key | Resume tailoring, scoring and answer help. Billed to you. |
 | Claude Code (optional) | career-ops scoring runs it in the background |
+
+## career-ops (job scanning and scoring)
+
+The pipeline relies on **[career-ops](https://github.com/career-ops-hq/career-ops)**, a separate MIT-licensed open-source
+job-search agent. It scans company job portals, scores each posting from 1 to 5 against your CV, and runs inside an AI
+command-line tool such as Claude Code. The pipeline only calls its commands (`scan.mjs`, `batch/batch-runner.sh --mode match`);
+it never changes career-ops, and it is not part of this repository. Install it once, next to this project:
+
+```bash
+cd ~
+npx @santifer/career-ops init          # creates ~/career-ops (needs Node.js)
+# or: git clone https://github.com/career-ops-hq/career-ops.git && cd career-ops && npm install
+cd ~/career-ops && claude              # first start: it asks about your CV, profile and target roles
+```
+
+Edit the company portals you care about in `~/career-ops/portals.yml`. The sheet's Settings tab has a
+`career-ops folder` entry (default `~/career-ops`) if you install it elsewhere. Scoring needs the Claude Code CLI and
+a Claude plan; when its usage limit is hit, jobs show as "Page couldn't be read" until the limit resets.
 
 ## Quick start
 
@@ -64,6 +82,38 @@ Then follow **[SETUP.md](SETUP.md)** for the one-time steps `doctor` reports:
 5. `python -m autoapply browser-login` once to sign in to Google in the pipeline's browser.
 6. Install career-ops in `~/career-ops` and onboard it (SETUP.md step 10).
 
+### Windows
+
+Open **PowerShell** (not cmd) and use these in place of the macOS lines above:
+
+```powershell
+winget install Python.Python.3.12 OpenJS.NodeJS.LTS Git.Git MiKTeX.MiKTeX
+# open a NEW PowerShell window so the new tools are on PATH
+
+git clone https://github.com/StarSpider/job-pipeline-autoapply.git
+cd job-pipeline-autoapply
+
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements.txt
+python -m playwright install chromium
+
+setx ANTHROPIC_API_KEY "sk-ant-..."   # then open a new PowerShell window and activate the venv again
+
+cd panel; npm install; npm run build; cd ..
+python -m autoapply doctor
+```
+
+Everything else (`python -m autoapply panel`, `run --review`, the Google sheet) is the same as on macOS.
+Notes for Windows:
+
+- **career-ops** runs its scoring through bash scripts. Install **Git for Windows** (the line above does); the pipeline
+  finds its `bash.exe` automatically. If scoring misbehaves, the most reliable route is **WSL2** (Ubuntu): install
+  everything inside WSL and follow the Linux steps. Browser windows then open through WSLg on Windows 11.
+- File names under `~/.job_pipeline` become `C:\Users\<you>\.job_pipeline`. Set `JOB_PIPELINE_HOME` to move it.
+- A leftover pipeline browser that holds the profile can be closed from Task Manager (look for "Chrome for Testing").
+- Windows support was added by porting the macOS code and has had less testing: please report problems as issues.
+
 ## Everyday use
 
 ```bash
@@ -88,7 +138,7 @@ The pipeline drives its **own** browser profile in `~/.job_pipeline/`, separate 
 The default is Playwright Chromium with the usual automation flags removed, so Google sign-in works.
 Change it with `AUTOAPPLY_BROWSER=firefox|webkit|chrome` (empty means Chromium).
 Only one run can use a profile at a time; if you see "profile already in use", close the other window or run
-`pkill -f job_pipeline/browser-profile`.
+`pkill -f job_pipeline/browser-profile` (macOS/Linux) or close it in Task Manager (Windows).
 
 ## Settings you will want
 

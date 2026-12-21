@@ -1,5 +1,9 @@
 # Setup: from a fresh Mac to your first dry run
 
+> **Windows or Linux?** The steps below are written for a Mac. For Windows use the PowerShell lines in the
+> [README](README.md#windows) for steps 2 to 5 and 13, and `python -m autoapply doctor` prints the right install
+> command for your system at each step. The Google, sheet, sign-in and career-ops steps are the same everywhere.
+
 Follow the steps in order. Each step says **who does it**:
 
 - **Claude Code** can run it for you when you ask (it shows each command and asks before running it).
@@ -218,6 +222,7 @@ with email + password.
 ## Step 10. career-ops: job scan and scoring (Claude Code + You)
 
 career-ops finds jobs on company portals and gives every job the career-ops score (gate 1: at least 4.0).
+It is a separate open-source project: https://github.com/career-ops-hq/career-ops (MIT). It runs inside Claude Code or a similar AI CLI.
 
 1. Install it in your home folder (Claude Code can run this):
    ```bash
