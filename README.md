@@ -39,8 +39,8 @@ Portals that need a human (Oracle HCM, njoyn, Hirist, Indeed) are marked **Manua
 ## Quick start
 
 ```bash
-git clone https://github.com/<you>/job_pipeline.git
-cd job_pipeline
+git clone https://github.com/StarSpider/job-pipeline-autoapply.git
+cd job-pipeline-autoapply
 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
