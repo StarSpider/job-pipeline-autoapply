@@ -1,0 +1,10 @@
+gspread>=6.1
+google-api-python-client>=2.150
+google-auth-oauthlib>=1.2
+google-auth>=2.35
+pytest>=8.3
+playwright>=1.48
+anthropic>=0.40
+fastapi>=0.115
+uvicorn[standard]>=0.32
+httpx>=0.27

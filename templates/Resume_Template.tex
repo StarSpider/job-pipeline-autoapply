@@ -1,0 +1,165 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[top=0.5in,bottom=0.5in,left=0.6in,right=0.6in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % vector fonts (the bitmap ones cannot carry a text layer)
+\usepackage[utf8]{inputenc}
+\input{glyphtounicode}
+\pdfgentounicode=1   % real text for ligatures and bullets, so ATS and Workday read the PDF correctly
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{colortbl}
+
+\definecolor{darknavy}{HTML}{1a1a2e}
+\definecolor{midblue}{HTML}{334466}
+\definecolor{lightgray}{HTML}{f4f4f8}
+\definecolor{rulegray}{HTML}{aaaacc}
+\definecolor{textgray}{HTML}{333333}
+\definecolor{stackgray}{HTML}{555577}
+
+\hypersetup{
+  colorlinks=true, urlcolor=midblue,
+  pdfauthor={Jane Doe},
+  pdftitle={Jane Doe --- Resume},
+  pdfsubject={Software Engineer Resume},
+  pdfkeywords={Java Java17 Python Spring Boot Apache Kafka MongoDB PostgreSQL Distributed Systems Microservices REST API Swagger OpenAPI CompletableFuture Concurrency Parallelism Autosys Batch Scheduling HashiCorp Consul GitHub Migration Load Testing Performance Testing Splunk Monitoring Logging AWS EKS Kubernetes Docker Resilience4j GitLab CICD SonarQube JUnit TDD Maven Git Agile Scrum Technical Leadership Team Lead Mentoring HLD LLD On-Call Production Support High Availability Fault Tolerance Audit Logging Fraud Prevention Banking Fintech NoSQL Cloud-native Observability DevOps AI-assisted-development},
+  pdfcreator={pdflatex},
+  pdfproducer={pdflatex}
+}
+
+\pagestyle{empty}
+
+\titleformat{\section}
+  {\normalfont\bfseries\color{darknavy}\fontsize{10}{12}\selectfont}
+  {}{0pt}{}
+  [\vspace{1pt}\textcolor{rulegray}{\hrule height 0.4pt}\vspace{3pt}]
+\titlespacing{\section}{0pt}{8pt}{4pt}
+
+\setlist[itemize]{leftmargin=1.1em,itemsep=3pt,parsep=0pt,topsep=3pt,label=\textbullet}
+
+\newcommand{\role}[4]{%
+  {\small\bfseries\color{darknavy}#1}\hfill{\small\color{textgray}#2}\\
+  {\small\itshape\color{midblue}#3}\\
+  {\fontsize{7.8pt}{10pt}\selectfont\color{stackgray}Stack: #4}%
+}
+\newcommand{\roleX}[6]{%
+  {\fontsize{10.5}{13}\selectfont\bfseries\color{darknavy}#1} {\small\bfseries\color{darknavy}--- #2}\hfill{\small\color{textgray}#3}\\
+  {\small\itshape\color{midblue}#4}\\
+  {\small\bfseries\color{darknavy}\underline{#5}}\\[1pt]
+  {\fontsize{7.8pt}{10pt}\selectfont\hyphenpenalty=10000 \exhyphenpenalty=10000 \color{stackgray}Stack: #6\par}%
+}
+\newcommand{\lb}[1]{\textbf{#1:}}
+\newcommand{\proj}[3]{%
+  {\small\bfseries\color{darknavy}\underline{#1}}\hfill{\small\color{textgray}#2}\\
+  {\fontsize{7.8pt}{10pt}\selectfont\color{stackgray}Stack: #3}%
+}
+\newcommand{\edu}[4]{%
+  {\small\bfseries\color{darknavy}#1} --- #2\hfill{\small\color{textgray}#3 $|$ #4}%
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.35}
+
+\begin{document}
+
+\begin{center}
+  {\fontsize{18pt}{22pt}\selectfont\bfseries\color{darknavy}Jane Doe}\\[4pt]
+  {\small\color{midblue}
+    Senior Software Engineer $|$ Java / Spring Boot $|$
+    Distributed Systems $|$ Event-Driven Architecture $|$ AWS
+  }\\[4pt]
+  {\small\color{textgray}
+    jane.doe@example.com \;$|$\;
+    +91-9000000000 \;$|$\;
+    Bengaluru, India \;$|$\;
+    \href{https://linkedin.com/in/janedoe}{linkedin.com/in/janedoe} \;$|$\;
+    \href{https://example.com/}{Portfolio}
+  }
+\end{center}
+{\color{darknavy}\hrule height 1.2pt}
+\vspace{5pt}
+
+\section{SUMMARY}
+{\small
+Backend engineer with 6+ years of experience building \textbf{Java} and \textbf{Spring Boot} services for banking and fraud prevention. I design \textbf{event-driven microservices} on \textbf{Kafka} and \textbf{AWS}, lead small teams through HLD and LLD, and care about reliability, observability and clean API contracts. At Acme Bank I led four engineers to ship a fraud decisioning service that handles \textbf{10 lakh events daily}. AWS Solutions Architect -- Associate; M.Tech, Example Institute of Technology.\par}
+
+\section{SKILLS}
+{\small
+\textbf{Programming:} Java 8 / 11 / 17, Python\\[1.5pt]
+\textbf{Frameworks:} Spring Boot, Spring Security, Spring Data JPA / Hibernate, Spring Cloud, WebFlux, Spring Integration, Resilience4j\\[1.5pt]
+\textbf{Architecture:} Microservices, Event-Driven Architecture, HLD / LLD, Scalability Design, Performance Optimization, OOP \& Design Patterns, REST APIs, Swagger / OpenAPI, OAuth2 / JWT / mTLS, API Gateway (TYK / APIGEE)\\[1.5pt]
+\textbf{Messaging \& Databases:} Apache Kafka, RabbitMQ, MongoDB (NoSQL), MySQL, PostgreSQL\\[1.5pt]
+\textbf{Concurrency:} CompletableFuture, Multi-threading\\[1.5pt]
+\textbf{Cloud \& DevOps:} AWS (EC2, EKS, S3), Kubernetes, Docker, GitLab CI/CD, Maven, Git / GitHub, SonarQube, JFrog, PCF, Apache Tomcat\\[1.5pt]
+\textbf{Testing \& Observability:} JUnit 5, TDD, Splunk, DXAPM, Autosys\\[1.5pt]
+\textbf{Practices:} Agile / Scrum, AI-Assisted Development, Technical Leadership, On-Call Production Support\par}
+
+\section{PROFESSIONAL EXPERIENCE}
+
+\roleX{Acme Bank}{Software Engineer, Backend}{Jan 2023 -- Present}{Bengaluru, India}{Domain --- Fraud Prevention Banking}
+ {Java 8/11/17, Spring Boot, Apache Kafka, MongoDB, PostgreSQL, Python, REST APIs, Swagger/OpenAPI, CompletableFuture, AWS EKS, Docker, Kubernetes, Resilience4j, Splunk, GitLab CI/CD, JUnit 5, SonarQube, Maven, Git, Agile/Scrum, AI-assisted development}
+\begin{itemize}[topsep=4pt]
+  \item \lb{Team Leadership} Led a team of \textbf{four engineers} through the design and build of the fraud decisioning service. Owned the \textbf{HLD and LLD}, ran design reviews and split the work. We shipped on schedule and it now handles \textbf{10 lakh events daily}.
+  \item \lb{Event Ingestion} Designed a \textbf{Kafka} ingestion pipeline with \textbf{idempotency keys} and \textbf{exactly-once} processing, storing results in \textbf{MongoDB} for audit logging. Zero data loss since launch.
+  \item \lb{Kafka Optimization} Fixed consumer lag at peak hours by finding hot partition skew and re-partitioning with customer ID hashing. Latency settled at \textbf{sub-100ms p99}.
+  \item \lb{Java Migration} Migrated the platform from \textbf{Java 8 to 11 to 17} in two stages, resolving dependency conflicts and deprecated APIs at each step.
+  \item \lb{Concurrency} Refactored sequential report endpoints to use \textbf{CompletableFuture}, which ended the timeouts at peak traffic.
+  \item \lb{Config Migration} Moved configuration from \textbf{HashiCorp Consul} to \textbf{GitHub-backed} stores, giving version history and auditable changes.
+  \item \lb{Monitoring} Built \textbf{Splunk} dashboards for consumer lag, DLQ depth and API error rates, with real-time alerts. Zero SLO breaches over six months.
+  \item \lb{API Contracts} Introduced \textbf{Swagger/OpenAPI} specs with enforced versioning. Integration failures across four consuming teams dropped to zero.
+  \item \lb{On-Call} Resolved a production incident caused by a \textbf{circuit breaker} misconfiguration: isolated the faulty bulkhead setting, fixed it without a full deployment and restored service in 40 minutes. It led to a team-wide resilience review.
+\end{itemize}
+\vspace{5pt}
+
+\roleX{Globex Analytics}{Software Analyst, Backend}{May 2022 -- Oct 2022}{Noida, India}{Domain --- Master Data Management}
+ {Java 8, Spring Boot, Spring Data JPA, PostgreSQL, MySQL, MongoDB, REST APIs, Swagger, Python, JUnit 5, Maven, Git, Agile/Scrum}
+\begin{itemize}[topsep=4pt]
+  \item \lb{MDM Integration} Built a \textbf{Spring Boot} service exposing siloed MDM data through documented \textbf{REST APIs}. Three teams onboarded within weeks and manual effort dropped by \textbf{60\%}.
+  \item \lb{Configuration} Introduced \textbf{Spring Cloud Config} with Git-backed property stores, which stopped environment drift incidents.
+\end{itemize}
+\vspace{5pt}
+
+\roleX{Initech Solutions}{Programmer Analyst, Backend}{Aug 2020 -- Apr 2022}{Bengaluru, India}{Domain --- B2B Platform APIs}
+ {Java 8, Spring Boot, MySQL, PostgreSQL, Python, JUnit 5, SonarQube, Maven, Git, Agile/Scrum}
+\begin{itemize}[topsep=4pt]
+  \item \lb{Performance} Cut six B2B APIs from \textbf{800ms to under 200ms} by fixing N+1 query patterns with indexing and query batching.
+  \item \lb{Test Automation} Introduced \textbf{TDD with JUnit 5} and enforced \textbf{SonarQube} quality gates at 80\% coverage. We hit 100\% gate compliance in one sprint and held it for 18 months.
+\end{itemize}
+\vspace{5pt}
+
+\section{KEY PROJECTS}
+
+\proj{Fraud Prevention Platform --- Event-Driven Microservices}{2025 -- Present}
+     {Java 17, Spring Boot, Apache Kafka, MongoDB, PostgreSQL, CompletableFuture, AWS EKS, Kubernetes, Resilience4j, Splunk}
+\begin{itemize}[topsep=4pt]
+  \item Led the build of the cloud-native decisioning service that routes enriched fraud decisions to \textbf{five downstream banking systems}. \textbf{Kafka} carries the stream with exactly-once delivery; \textbf{MongoDB} holds immutable audit records for regulatory retention.
+  \item Fraud-related financial exposure down \textbf{28\%}. Zero data loss since launch, and the audit trail meets FCA requirements.
+\end{itemize}
+\vspace{5pt}
+
+\proj{CES Notes Service --- Real-Time Data Consistency}{2023 -- 2024}
+     {Java 17, Spring Boot, Apache Kafka, MongoDB, PostgreSQL, CDC patterns, Autosys, GitLab CI/CD, Splunk}
+\begin{itemize}[topsep=4pt]
+  \item Built a \textbf{Kafka}-driven service using \textbf{change data capture} to keep account notes consistent between the legacy core banking system and the new platform, so ops teams see live context.
+  \item Customer satisfaction reached \textbf{89\%}. The service runs at \textbf{99.9\% uptime} with zero duplicate records.
+\end{itemize}
+\vspace{5pt}
+
+\section{EDUCATION}
+\edu{M.Tech, Computer Software Engineering}{Example Institute of Technology}{2020 -- 2022}{CGPA: 3.75/5}\\[4pt]
+\edu{B.E, Computer Science}{Sample University}{2016 -- 2020}{CGPA: 7.65/10}
+\vspace{5pt}
+
+\section{CERTIFICATIONS}
+\begin{itemize}[topsep=3pt]
+  \item \textbf{AWS Certified Solutions Architect -- Associate} \quad
+        \href{https://www.credly.com/badges/0c7c5359-37b0-422e-96d6-280942f12f09/public_url}{View Certificate}
+  \item \textbf{AWS Certified Cloud Practitioner} \quad
+        \href{https://www.credly.com/badges/f17e8c49-bfd2-4574-8612-3c96f61e981d/public_url}{View Certificate}
+\end{itemize}
+
+\end{document}
