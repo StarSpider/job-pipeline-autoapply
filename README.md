@@ -71,16 +71,16 @@ cd panel && npm install && npm run build && cd ..   # control panel (once)
 python -m autoapply doctor                 # lists what is done and what is missing
 ```
 
-Then follow **[SETUP.md](SETUP.md)** for the one-time steps `doctor` reports:
+Then follow **[SETUP.md](SETUP.md)**, a step-by-step guide for macOS, Windows and Linux. The one-time steps are:
 
 1. Create a Google OAuth client (Desktop app) and save it as `~/.job_pipeline/google_oauth_client.json`.
    Set the consent screen to **In production**, otherwise the token expires every 7 days.
 2. `python -m autoapply setup` creates the Google Sheet and the log doc.
-3. Fill the **Profile / Q/A / Settings** tabs of the sheet (name, contact, notice period, salary, locations).
+3. Fill the **Login / Q/A / Settings** tabs of the sheet (name, contact, notice period, salary, locations). Every tab, setting and starting question is listed in [docs/SHEET.md](docs/SHEET.md).
 4. Replace `templates/Resume_Template.tex` with **your** resume in the same LaTeX layout (it ships with a fictional
    "Jane Doe" example).
 5. `python -m autoapply browser-login` once to sign in to Google in the pipeline's browser.
-6. Install career-ops in `~/career-ops` and onboard it (SETUP.md step 10).
+6. Install career-ops in `~/career-ops` and onboard it (SETUP.md step 8).
 
 ### Windows
 

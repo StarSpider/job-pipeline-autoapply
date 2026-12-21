@@ -1,162 +1,214 @@
-# Setup: from a fresh Mac to your first dry run
+# Setup guide: from nothing to your first filled application
 
-> **Windows or Linux?** The steps below are written for a Mac. For Windows use the PowerShell lines in the
-> [README](README.md#windows) for steps 2 to 5 and 13, and `python -m autoapply doctor` prints the right install
-> command for your system at each step. The Google, sheet, sign-in and career-ops steps are the same everywhere.
+This guide works on **macOS, Windows 10/11 and Linux**. Follow the steps in order and don't skip ahead. After each step
+there is a **Check** line, so you know it worked before you go on.
 
-Follow the steps in order. Each step says **who does it**:
+- **Time:** about 1 to 1.5 hours the first time (most of it is downloads, the Google setup and your résumé).
+- **Safety:** nothing is ever submitted to a job site until you decide. The pipeline starts in `DRY RUN`, and in
+  **Review mode** it fills the form and stops so *you* click Submit.
+- **Stuck at any point?** Run `python -m autoapply doctor`. It lists every step as OK or FIX and prints the command
+  to fix it for your system. See also [Troubleshooting](#troubleshooting).
 
-- **Claude Code** can run it for you when you ask (it shows each command and asks before running it).
-- **You** must do it yourself: sign-ins, approvals in a browser, passwords, and anything that needs `sudo`.
+## Contents
 
-At any point, run this to see which steps are done and what is missing (step numbers match this file):
+0. [What you need](#step-0-what-you-need)
+1. [Install the tools](#step-1-install-the-tools)
+2. [Get the code](#step-2-get-the-code)
+3. [Your Anthropic API key](#step-3-your-anthropic-api-key)
+4. [Let the pipeline use Google](#step-4-let-the-pipeline-use-google)
+5. [Create your Google Sheet](#step-5-create-your-google-sheet)
+6. [Fill in the sheet](#step-6-fill-in-the-sheet)
+7. [Put your résumé into the template](#step-7-put-your-résumé-into-the-template)
+8. [Install career-ops](#step-8-install-career-ops)
+9. [Sign in once in the pipeline's browser](#step-9-sign-in-once-in-the-pipelines-browser)
+10. [Check everything](#step-10-check-everything)
+11. [Test one form](#step-11-test-one-form)
+12. [Start the control panel and do a Review run](#step-12-start-the-control-panel-and-do-a-review-run)
+13. [Going live](#step-13-going-live)
+14. [Daily use](#step-14-daily-use) · [Troubleshooting](#troubleshooting) · [Where things are kept](#where-things-are-kept)
 
+---
+
+## Step 0. What you need
+
+| Item | Why | Cost |
+| --- | --- | --- |
+| A Gmail / Google account | Google Sheet (your control panel), verification codes from Gmail, run log | free |
+| An Anthropic API key (console.anthropic.com, billing set up) | Tailors résumés, scores jobs, helps with answers | pay as you go |
+| Claude Code and a Claude plan (Pro or Max) | career-ops scores jobs by running it in the background | subscription |
+| Your résumé | You will paste it into the LaTeX template in step 7 | |
+| A LinkedIn login (optional) | Only if you turn on the LinkedIn job search. It is off by default | |
+
+Use a computer you can leave on while a run goes. A run opens a real browser window, so it can't run on a server
+without a screen.
+
+---
+
+## Step 1. Install the tools
+
+You need **Python 3.11+**, **Node.js 18+**, **Git** and **LaTeX**.
+
+### macOS
 ```bash
-python -m autoapply doctor
+# Homebrew first, if `brew --version` fails: https://brew.sh
+brew install python@3.12 node git
+brew install --cask basictex
+```
+Open a **new** Terminal window, then install the LaTeX packages (needs your password):
+```bash
+sudo tlmgr update --self && sudo tlmgr install lmodern enumitem titlesec xcolor colortbl hyperref
 ```
 
-Plan about 1.5 hours for the first setup. Nothing is ever submitted to a job site until step 14.
+### Windows 10/11
+Open **PowerShell** (Start menu, type PowerShell):
+```powershell
+winget install Python.Python.3.12 OpenJS.NodeJS.LTS Git.Git MiKTeX.MiKTeX
+```
+Close PowerShell and open a **new** one so the new programs are found. The first time MiKTeX builds a résumé it may
+offer to install missing packages: choose **Install packages on-the-fly: Yes** in the MiKTeX Console (Settings).
 
----
-
-## What you need before starting
-
-| Item | Why |
-| --- | --- |
-| This Mac, with `job_pipeline` on the Desktop | Everything runs here |
-| A Claude subscription (Pro or Max) | Claude Code, and career-ops scoring (it runs Claude Code in the background) |
-| An Anthropic API key (console.anthropic.com), with billing set up | Resume tailoring, ATS/HM scores, [[AI: ...]] answer parts, email labels. Billed separately from your subscription |
-| The Gmail ID you will apply with | Google sign-in on portals, verification emails, reply tracking |
-| Your LinkedIn login | The LinkedIn job search |
-
----
-
-## Step 1. Install Claude Code and open the project (You)
-
-1. Open **Terminal** (Spotlight: Cmd+Space, type Terminal).
-2. If you don't have Homebrew yet (`brew --version` prints "command not found"), install it from https://brew.sh and follow
-   the two lines it prints at the end to add `brew` to your PATH.
-3. Install Claude Code:
-   ```bash
-   curl -fsSL https://claude.ai/install.sh | bash
-   ```
-   Open a new Terminal window and check: `claude --version`.
-4. Start Claude Code in the project:
-   ```bash
-   cd ~/Desktop/job_pipeline
-   claude
-   ```
-   The first time, it asks you to log in with your Claude account.
-5. Paste this to Claude Code:
-   > Read CLAUDE.md and SETUP.md. Take me through SETUP.md one step at a time, starting at step 2.
-   > Run the commands that you can run, tell me exactly what to do for the steps marked "You",
-   > and run `python -m autoapply doctor` after each step to confirm it is done.
-
-Claude Code reads `CLAUDE.md` at the start of every session, so it always knows the rules you set
-(score minimums, dry run first, never fabricating resume content, Naukri never opened, and so on).
-
----
-
-## Step 2. Python and packages (Claude Code)
-
+### Linux (Debian / Ubuntu)
 ```bash
-brew install python@3.12                 # skip if python3 --version shows 3.11 or newer
-cd ~/Desktop/job_pipeline
+sudo apt update
+sudo apt install python3 python3-venv python3-pip nodejs npm git texlive-latex-extra lmodern
+```
+
+### Claude Code (all systems, needed by career-ops)
+- macOS / Linux: `curl -fsSL https://claude.ai/install.sh | bash`
+- Windows (PowerShell): `irm https://claude.ai/install.ps1 | iex`
+
+Then run `claude` once and log in with your Claude account.
+
+**Check:** these four each print a version.
+```
+python3 --version      # Windows: python --version   (3.11 or newer)
+node --version
+git --version
+pdflatex --version
+```
+
+---
+
+## Step 2. Get the code
+
+Pick a folder to keep it in (this guide uses your home folder) and run:
+
+### macOS / Linux
+```bash
+cd ~
+git clone https://github.com/StarSpider/job-pipeline-autoapply.git
+cd job-pipeline-autoapply
+
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python -m playwright install chromium
+
+cd panel && npm install && npm run build && cd ..
 ```
 
-Every later command in this file assumes the `.venv` is active. In a new Terminal window run
-`cd ~/Desktop/job_pipeline && source .venv/bin/activate` first.
+### Windows (PowerShell)
+```powershell
+cd ~
+git clone https://github.com/StarSpider/job-pipeline-autoapply.git
+cd job-pipeline-autoapply
+
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m playwright install chromium
+
+cd panel; npm install; npm run build; cd ..
+```
+If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then try again.
+
+> **Every time you open a new terminal window**, go to the project folder and activate the environment first:
+> macOS/Linux `cd ~/job-pipeline-autoapply && source .venv/bin/activate`, Windows `cd ~\job-pipeline-autoapply; .venv\Scripts\Activate.ps1`.
+> Your prompt then starts with `(.venv)`. All `python -m autoapply ...` commands below need it.
+
+The pipeline uses its **own** browser (Playwright's Chromium, with its own profile), never your everyday browser, so your
+bookmarks and passwords are untouched. Other engines: `AUTOAPPLY_BROWSER=firefox|webkit|chrome`.
+
+**Check:** `python -m autoapply doctor` runs. Lines for later steps will say FIX; that's fine for now.
 
 ---
 
-## Step 3. Browsers (Claude Code)
+## Step 3. Your Anthropic API key
 
+1. Go to https://console.anthropic.com, set up billing and create an API key.
+2. Store it as an environment variable. Type it yourself; **never paste a key into a chat or a file in the project.**
+
+macOS (zsh) / Linux:
 ```bash
-brew install --cask google-chrome        # skip if Chrome is already in Applications
-python -m playwright install chromium    # used by the tests
+echo 'export ANTHROPIC_API_KEY=sk-ant-PASTE-YOUR-KEY' >> ~/.zshrc     # Linux with bash: ~/.bashrc
+source ~/.zshrc
 ```
+Windows (PowerShell):
+```powershell
+setx ANTHROPIC_API_KEY "sk-ant-PASTE-YOUR-KEY"
+```
+Then close and reopen the terminal and activate the environment again.
 
-The pipeline drives Playwright's **Chromium** (started without the automation markers, so Google allows sign-in) with its **own profile** (`~/.job_pipeline/browser-profile-chromium`), separate from
-your everyday browser. Other engines: `AUTOAPPLY_BROWSER=firefox|safari|chrome` (each has its own profile). Install once: `python -m playwright install chromium firefox webkit`. Your normal Chrome, bookmarks and passwords are never touched.
+**Check:** `python -m autoapply doctor` shows `ANTHROPIC_API_KEY set` as OK.
+Without a key the pipeline still runs, but résumés are not tailored and scores are only a rough estimate.
 
 ---
 
-## Step 4. LaTeX for the resume PDFs (Claude Code + You for the password)
+## Step 4. Let the pipeline use Google
 
-Claude Code can run the first line; the second needs your Mac password, so run it yourself:
+About 10 minutes, all in the browser. This creates your own private "app", so Google lets the pipeline use *your*
+sheet and Gmail. Nobody else gets access.
 
-```bash
-brew install --cask basictex
-```
-
-Open a **new** Terminal window, then:
-
-```bash
-sudo tlmgr update --self && sudo tlmgr install titlesec enumitem xcolor colortbl
-```
-
-Check: `python -m autoapply doctor` shows `[OK] 4 Resume template compiles`. If it names a missing `.sty` file,
-install that package the same way (`sudo tlmgr install <name>`).
-
----
-
-## Step 5. Anthropic API key (You)
-
-1. Go to https://console.anthropic.com, set up billing, and create an API key.
-2. In Terminal (type it yourself; don't paste the key into a chat):
-   ```bash
-   echo 'export ANTHROPIC_API_KEY=sk-ant-PASTE-YOUR-KEY' >> ~/.zshrc
-   source ~/.zshrc
-   ```
-3. Restart Claude Code (`/exit`, then `claude`) so it sees the key.
-
-Without a key the pipeline still runs, but resumes are not tailored, scores fall back to a rough keyword estimate,
-and answers containing `[[AI: ...]]` cannot be filled.
-
----
-
-## Step 6. Let the pipeline use Google (You, in the browser, about 10 minutes)
-
-1. Open https://console.cloud.google.com and sign in with the Gmail ID you will apply with.
-2. Top bar > project picker > **New project**, name it `job-pipeline`, **Create**, then select it.
-3. **APIs & Services > Library**: search for and **Enable** each of:
-   **Google Sheets API**, **Google Docs API**, **Google Drive API**, **Gmail API**.
-4. **APIs & Services > OAuth consent screen** (may be called "Google Auth Platform"):
+1. Open https://console.cloud.google.com and sign in with the Gmail you will apply with.
+2. Top bar, project picker, **New project**. Name it `job-pipeline`, **Create**, then select it.
+3. **APIs & Services > Library**: search for and **Enable** each of **Google Sheets API**, **Google Docs API**,
+   **Google Drive API** and **Gmail API**.
+4. **APIs & Services > OAuth consent screen** (it may be called "Google Auth Platform"):
    - User type **External**, app name `job-pipeline`, your email as support and developer contact.
-   - **Audience / Test users**: add your Gmail ID.
-5. **APIs & Services > Credentials > Create credentials > OAuth client ID**: application type **Desktop app**,
-   name `job-pipeline`, **Create**, then **Download JSON**.
-6. Move the file into place (Claude Code can do this once it's in Downloads):
-   ```bash
-   mkdir -p ~/.job_pipeline && mv ~/Downloads/client_secret_*.json ~/.job_pipeline/google_oauth_client.json
-   ```
+   - **Audience / Test users**: add your own Gmail.
+   - When it is set up, set the publishing status to **In production**. If you leave it on "Testing", Google expires
+     your sign-in every 7 days and you will see `invalid_grant: Token has been expired or revoked`.
+5. **APIs & Services > Credentials > Create credentials > OAuth client ID**. Application type **Desktop app**, name
+   `job-pipeline`, **Create**, then **Download JSON**.
+6. Move the downloaded file to the pipeline's private folder and rename it `google_oauth_client.json`:
 
-The pipeline asks for only two permissions: files **it creates** in your Drive (the sheet and log docs, nothing else),
-and **read-only** Gmail (it cannot send, delete or change mail).
+macOS / Linux:
+```bash
+mkdir -p ~/.job_pipeline && mv ~/Downloads/client_secret_*.json ~/.job_pipeline/google_oauth_client.json
+```
+Windows (PowerShell):
+```powershell
+mkdir $HOME\.job_pipeline -Force
+Move-Item $HOME\Downloads\client_secret_*.json $HOME\.job_pipeline\google_oauth_client.json
+```
+
+The pipeline asks for only two permissions: files **it creates** in your Drive (the sheet and the log docs, nothing
+else) and **read-only** Gmail (it cannot send, delete or change mail).
+
+**Check:** the file `~/.job_pipeline/google_oauth_client.json` exists.
 
 ---
 
-## Step 7. Create the Google Sheet and the log doc (Claude Code runs it, You approve)
+## Step 5. Create your Google Sheet
 
 ```bash
 python -m autoapply setup
 ```
+A browser window opens. Choose your Gmail. Google shows **"Google hasn't verified this app"**, because it is your own
+private app: click **Advanced**, then **Go to job-pipeline (unsafe)** or **Continue**, tick both permissions and continue.
 
-A browser window opens. Choose your Gmail ID. Google shows "Google hasn't verified this app" because it is your
-own private app: click **Continue**, tick both permissions, **Continue**.
+The command prints two links: your Google Sheet **"Job auto-apply"** and this month's log doc. Bookmark both and keep the
+sheet private, because it holds your portal password.
 
-The command prints two links: your **Google Sheet** ("Job auto-apply") and this month's **log doc**
-("Auto-apply logs 2026-12"). Bookmark both. Keep the sheet private: it will hold your portal password.
-
-Check the log doc works: `python -m autoapply log-test`, then look at the log doc: a test run appears, and the
-password and code in it show as `****`.
+**Check:** `python -m autoapply log-test` runs, and the log doc shows a test run with passwords hidden as `****`.
 
 ---
 
-## Step 8. Fill the Google Sheet (You)
+## Step 6. Fill in the sheet
+
+The sheet is where you control everything. `python -m autoapply setup` already created all **nine tabs** (Applications, Jobs, Run Log, Email Updates, Q/A, Manual Apply, Rejected, Login, Settings) with dropdowns. You fill **Login**, **Q/A** and **Settings**; the pipeline writes the rest. The full list of tabs, columns, settings and every starting question (about 70) is in **[docs/SHEET.md](docs/SHEET.md)**.
+
+Fill these tabs:
 
 **Login tab**
 | Setting | Value |
@@ -165,7 +217,7 @@ password and code in it show as `****`.
 | Portal email | the email used to log in to / create accounts on portals |
 | Portal password | one password for every company portal; **different from your Gmail password** |
 
-**Q/A tab**: answer the 25 common questions (name, email, phone, LinkedIn, current company and title,
+**Q/A tab**: answer the common questions at the top first (about 25; the rest are added at your first run, see docs/SHEET.md) (name, email, phone, LinkedIn, current company and title,
 experience, current and expected CTC, notice period, work authorization, sponsorship, relocation,
 how did you hear about us, demographics) and set **Status** to `READY`. Leave `Resume/CV` as `TAILORED_CV`.
 - Choice questions: type the option exactly; list fallbacks with `|`, e.g. `Yes | Yes, I am authorized`.
@@ -185,7 +237,7 @@ read the page, the pipeline reads it in its own Chrome and has career-ops rate t
 **Settings tab**
 | Setting | What to put |
 | --- | --- |
-| Mode | leave `DRY RUN` until step 14 |
+| Mode | leave `DRY RUN` until step 13 |
 | Min scores | already 4.0 (career-ops), 3.9 (ATS), 3.0 (HM) |
 | Max submissions per run | 20 |
 | LinkedIn job lists | `Jobs based on your preferences, Jobs where you're more likely to hear back, More jobs for you` (the sections on linkedin.com/jobs; these drive the scan) |
@@ -195,157 +247,160 @@ read the page, the pipeline reads it in its own Chrome and has career-ops rate t
 | LinkedIn locations | e.g. `Bengaluru, Remote` (search only) |
 | LinkedIn search URLs | optional: full LinkedIn search URLs, used as given (their `geoId` applies exactly) |
 | LinkedIn experience level / posted within | e.g. `Mid-Senior level` / `Past 24 hours` |
-| career-ops folder | `~/career-ops` (step 10 installs it there) |
+| career-ops folder | `~/career-ops` (step 8 installs it there) |
 
-Check: `python -m autoapply check` lists what is still missing.
+**Check:** `python -m autoapply check` lists what is still missing.
 
 ---
 
-## Step 9. Sign in once in the pipeline's browser (You)
+## Step 7. Put your résumé into the template
+
+Every résumé the pipeline builds comes from **one LaTeX file: `templates/Resume_Template.tex`**. It ships with a
+fictional person ("Jane Doe") so you can see the layout. Replace her details with yours.
+
+1. Open `templates/Resume_Template.tex` in any text editor.
+2. Replace the name, contact line, summary, skills, experience, projects and education with your own. **Keep the
+   structure**: the section titles (`SUMMARY`, `SKILLS`, `PROFESSIONAL EXPERIENCE`, `KEY PROJECTS`, `EDUCATION`) and the
+   macros (`\roleX{...}`, `\lb{...}`, `\proj{...}`, `\edu{...}`). Copy an existing block and edit it to add another job.
+3. Special characters need a backslash in LaTeX: write `\&` for &, `\%` for %, `\$` for $. Bold is `\textbf{word}`.
+4. Keep it to **two pages**. The pipeline checks this and builds a shorter version if a tailored one runs over.
+5. Only write what is true. The pipeline rewords and reorders your own content for each job; it must not invent
+   experience, and its rules forbid it.
+
+A quick way to do this: ask Claude (or any assistant) to "convert my résumé into this LaTeX template, keeping every macro".
+
+**Check:** `python -m autoapply doctor` shows `Resume template compiles` as OK. If it names a missing `.sty` file,
+install that LaTeX package (macOS `sudo tlmgr install <name>`; MiKTeX installs it on the fly).
+
+---
+
+## Step 8. Install career-ops
+
+[career-ops](https://github.com/career-ops-hq/career-ops) is a separate open-source (MIT) project. It scans company job
+portals and scores each posting from 1 to 5 against your CV. The pipeline only calls its commands and never changes it.
+
+```bash
+cd ~
+npx @santifer/career-ops init          # creates ~/career-ops (Windows: C:\Users\<you>\career-ops)
+cd career-ops
+claude                                  # first start: it asks about your CV, profile and target roles
+```
+Answer its questions (about 15 minutes) and list the companies you care about in `portals.yml`. Then go back to the
+pipeline folder.
+
+On **Windows**, career-ops runs bash scripts. Git for Windows (installed in step 1) provides bash and the pipeline finds it.
+If scoring misbehaves, the most reliable option is WSL2 (Ubuntu): do all of this inside WSL and follow the Linux steps.
+
+**Check:** `python -m autoapply doctor` shows the career-ops folder, Node.js and the Claude CLI as OK.
+
+---
+
+## Step 9. Sign in once in the pipeline's browser
 
 ```bash
 python -m autoapply browser-login
 ```
+A Chromium window opens with the pipeline's own profile. Sign in to **Google** (the Gmail from the Login tab) and, only
+if you use the LinkedIn search, to **LinkedIn**. Then press Enter in the terminal. The sign-ins are kept for later runs.
 
-A browser window (Chromium) opens with the pipeline's own profile and two tabs:
-1. **Google**: sign in to the Gmail ID from the Login tab, including 2-step verification.
-2. **LinkedIn**: sign in (email + password, or "Continue with Google").
+If Google says "This browser or app may not be secure", skip Google. Portals then use the email and password from the
+Login tab. Gmail is read through the API token from step 5 either way.
 
-Come back to Terminal and press Enter. These sign-ins are kept for every future run.
-
-If Google refuses the sign-in in that window ("This browser or app may not be secure"): skip it. Portals then use
-the portal email + password from the Login tab instead of "Continue with Google", and LinkedIn can be signed in
-with email + password.
+**Check:** the command ends with `Saved.`
 
 ---
 
-## Step 10. career-ops: job scan and scoring (Claude Code + You)
-
-career-ops finds jobs on company portals and gives every job the career-ops score (gate 1: at least 4.0).
-It is a separate open-source project: https://github.com/career-ops-hq/career-ops (MIT). It runs inside Claude Code or a similar AI CLI.
-
-1. Install it in your home folder (Claude Code can run this):
-   ```bash
-   cd ~ && npx @santifer/career-ops init
-   ```
-   This creates `~/career-ops`. If `node` is missing: `brew install node` first.
-2. Onboard it with your resume (You, about 15 minutes):
-   ```bash
-   cd ~/career-ops && claude
-   ```
-   Follow its onboarding: give it your resume (`~/Desktop/job_pipeline/templates/Resume_Template.tex` or the PDF),
-   your target roles, locations and salary, and keep the company portals you care about in `portals.yml`.
-3. Back in the job_pipeline Claude Code session, check: `python -m autoapply doctor` shows the career-ops folder `[OK]`.
-
-The pipeline only runs career-ops' commands (`scan.mjs`, and `batch/batch-runner.sh --mode match` for scoring); it
-never changes career-ops. Its own resume PDFs are not used: every resume is built from your LaTeX template.
-
----
-
-## Step 11. Check everything (Claude Code)
+## Step 10. Check everything
 
 ```bash
-python -m pytest -q             # about 50 tests; every one should pass (takes a few minutes)
-python -m autoapply doctor      # every required line [OK]
+python -m autoapply doctor
+python -m pytest -q tests          # about 10 minutes; all tests should pass
 ```
+`doctor` should show every line OK. Fix any FIX line with the command printed under it.
 
 ---
 
-## Step 12. First dry runs (Claude Code runs them, You review)
+## Step 11. Test one form
 
-Dry runs fill and check everything but **never click Submit**.
+Pick any real job opening on Greenhouse, Lever or Ashby, and a résumé PDF (make one with your template, or use any PDF).
 
-1. **One form by hand** (optional but useful): pick a Greenhouse or Lever job and a resume PDF:
-   ```bash
-   python -m autoapply fill "https://boards.greenhouse.io/<company>/jobs/<id>" --company "Company" --role "Role" --resume ~/Desktop/your-resume.pdf
-   ```
-   Any question it hasn't seen goes to the Q/A tab and the command stops. Answer it, set READY, run again.
-2. **LinkedIn only**: `python -m autoapply linkedin-scan`. Reads the lists in Settings > LinkedIn job lists
-   (Jobs home -> **Show all** -> every card, up to 3 pages each) and lists jobs with an external Apply link;
-   Easy Apply and Naukri jobs are recorded as SKIPPED. Every LinkedIn page is followed by a 30 second pause,
-   so this takes a while.
-   **Set your LinkedIn job preferences first** (linkedin.com/jobs > *Open to work* / job alerts: titles, locations,
-   on-site/remote, start date). Those preferences are what fills "Top job picks for you", so the scan is only as
-   good as they are.
-3. **The full run**:
-   ```bash
-   python -m autoapply run --dry-run
-   ```
-4. Review after each dry run:
-   - **Jobs tab**: every job, its three scores, red flags and what happened.
-   - **Q/A tab**: rows with `NEEDS ANSWER` are new questions. Answer them; those jobs are picked up on the next run.
-   - **resumes/**: `CompanyName.pdf` for each job that passed gate 1. Open a few and check the wording.
-   - **screenshots/**: every filled form page. Check the answers look right.
-   - **Log doc**: every step of the run.
-   - **Manual Apply tab**: jobs that need you (phone OTP, CAPTCHA not solved in time, form errors).
+```bash
+python -m autoapply fill "<job link>" --company "Company" --role "Role" --resume path/to/resume.pdf --review
+```
+`--review` fills the form, leaves the browser open and waits for you. **It never clicks Submit.** Look at what was filled.
+Questions it hasn't seen are added to the **Q/A** tab with the status `NEEDS ANSWER`: answer them in the sheet, set the
+status to `READY`, and run the same command again. In a few rounds your common answers are saved for good.
 
-Repeat dry runs for a few days until the screenshots and resumes look right. When something is wrong, tell Claude
-Code what you saw and point it at the screenshot or the log lines (see "Fixing problems" below).
+If a site wants you to create an account, **create it yourself in the browser window**; the pipeline waits (up to 30
+minutes), notices that you are signed in, and carries on filling.
 
 ---
 
-## Step 13. Control panel (Claude Code starts it, You set the PIN)
+## Step 12. Start the control panel and do a Review run
 
 ```bash
 python -m autoapply panel
 ```
+The first time it asks you to choose a PIN (4 to 8 digits). Open **http://localhost:8790** in your normal browser and
+log in. Keep the terminal window open while you use the panel (Ctrl+C stops it).
 
-- The first time it asks you to choose a PIN (4 to 8 digits). Change it later with `python -m autoapply panel --set-pin`.
-- It prints two links: `http://localhost:8790` for this Mac and `http://<your Mac's address>:8790` for your phone on
-  the same Wi-Fi. If macOS asks whether Python may accept incoming connections, choose **Allow**.
-- Keep that Terminal window open while you use the panel (Ctrl+C stops it).
+On the page:
+- **Dry run**: fills and checks everything, never submits.
+- **Review**: fills each form, then holds the browser open for you. Check it, click **Submit** yourself, then press
+  **Continue** in the panel.
+- **Stop** ends the run after the current step. **Retry** re-runs a job.
 
-On the page: **Start** (tick **Dry run** to never submit), **Stop** (finishes the current step first),
-**Continue (CAPTCHA)** after you solve a puzzle in the pipeline's Chrome on the Mac, **Retry failed**, and **Retry**
-per job. **Live** shows the current step, the current job with its scores, today's counts and the live log;
-**History** shows every application with its outcome and past runs. Five wrong PINs lock it for 5 minutes.
+Start with **Review** and a small **Max submissions per run** (for example 3). The panel shows the current job, its
+scores, today's counts and the live log.
 
----
+The pipeline does these steps for every job: score it (career-ops at least 4.0, ATS at least 3.9, hiring-manager at
+least 3.0), build a tailored résumé, fill the form, and wait for you. Jobs below the scores are skipped.
 
-## Step 14. Going live (You)
-
-When the dry runs look right:
-1. In the Settings tab set **Mode** to `SUBMIT`.
-2. Start a run from the control panel with **Dry run** unticked, or `python -m autoapply run`.
-
-Jobs that passed a dry run (`READY TO SUBMIT (dry run)`) are submitted first. At most 20 applications per run.
-Every application lands in the **Applications** tab, and Gmail replies update its Outcome.
+**Don't run the panel and `fill` at the same time**: they share one browser profile, and the second one fails with
+"profile already in use".
 
 ---
 
-## Step 15. Daily use
+## Step 13. Going live
 
-- Start a run from the control panel (or `python -m autoapply run`).
+When your dry runs and review runs look right, and only then:
+1. In the sheet's Settings tab set **Mode** to `SUBMIT`.
+2. Start a run with **Dry run** and **Review** off, from the panel or with `python -m autoapply run`.
+
+At most 20 applications go out per run. Every application is recorded in the **Applications** tab and Gmail replies
+update its outcome. If you would rather click Submit yourself every time, stay in Review mode.
+
+---
+
+## Step 14. Daily use
+
+- Start a run from the panel (or `python -m autoapply run --review`).
 - Answer new questions in the Q/A tab; those jobs continue on the next run.
-- Apply by hand to the Manual Apply jobs, then set their Status to `DONE` (they move to Applications as Manual).
-- To try a job again, set its Jobs-tab Status to `RETRY` (or press Retry in the panel).
-- Replies: each run checks Gmail; `python -m autoapply check-replies` does it on its own.
-- A schedule for automatic daily runs will be added once you decide the timing.
+- Apply by hand to the **Manual Apply** jobs, then set their Status to `DONE`.
+- To try a job again set its Jobs-tab Status to `RETRY` (or press Retry in the panel).
+- `python -m autoapply check-replies` reads Gmail for replies on its own.
+
+Some portals can't be automated and are always left for you: Oracle Recruiting Cloud, njoyn, and Hirist/Indeed links.
 
 ---
 
-## Fixing problems with Claude Code
-
-Open Claude Code in the project (`cd ~/Desktop/job_pipeline && claude`) and describe what happened, for example:
-
-> The dry run for <Company> on Workday stopped at page 2. Here is the screenshot screenshots/<file>.png and the
-> log lines from the log doc: <paste>. Fix it, add a test for it, and run the tests.
-
-Useful things to give it: the screenshot from `screenshots/`, the lines from the log doc (or `logs/<month>.log`),
-and the Jobs-tab row. Claude Code follows `CLAUDE.md`, so fixes keep your rules. After any change, it should run
-`python -m pytest -q`.
+## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| `doctor` shows `[FIX]` | Run the command shown under it, or ask Claude Code to |
-| "Google hasn't verified this app" | Expected for your private app: click Continue (step 7) |
-| Google token expired / access error | `rm ~/.job_pipeline/google_token.json` then `python -m autoapply setup` |
-| LinkedIn stopped the run | Open the pipeline's Chrome (`python -m autoapply browser-login`), check LinkedIn, wait a day if it warned you |
-| A portal's form is filled wrongly | Give Claude Code the screenshot and log lines; meanwhile apply by hand |
-| Resume PDF not built | `python -m autoapply doctor` step 4; install the LaTeX package it names |
-| career-ops scores missing | Check `~/career-ops` works on its own: `cd ~/career-ops && claude` |
-| Phone can't open the panel | Same Wi-Fi as the Mac; allow Python in System Settings > Network > Firewall |
-| Excel/Sheet edits not picked up | Edit values only; don't insert or delete rows while a run is going |
+| `doctor` shows FIX | Run the command printed under it |
+| `command not found: python` | Activate the environment: `source .venv/bin/activate` (Windows `.venv\Scripts\Activate.ps1`) |
+| "Google hasn't verified this app" | Expected for your private app: Advanced, then continue (step 5) |
+| `invalid_grant: Token has been expired or revoked` | Delete `~/.job_pipeline/google_token.json`, run `python -m autoapply setup` again, and set the consent screen to **In production** (step 4) |
+| "profile is already in use" | Another run or the panel is using the pipeline's browser. Close it, or `pkill -f job_pipeline/browser-profile` (macOS/Linux) / close "Chrome for Testing" in Task Manager (Windows) |
+| Google refuses sign-in in the browser | Skip Google in step 9; use the portal email and password from the Login tab |
+| Scores missing, jobs show "Page couldn't be read" | Your Claude usage limit may be used up (the message shows when it resets). Stop the run and start it again after the reset |
+| Résumé PDF not built | `python -m autoapply doctor`, step 7; install the LaTeX package it names |
+| A form is filled wrongly | Open `screenshots/` and the log; apply by hand and report the form as an issue |
+| Phone can't open the panel | Same Wi-Fi as the computer; allow Python through the firewall |
+| Sheet edits not picked up | Edit values only; don't insert or delete rows while a run is going |
+
+For developers: `CLAUDE.md` holds the rules for changing the code with Claude Code, and `python -m pytest -q tests` should pass after any change.
 
 ---
 
@@ -353,19 +408,12 @@ and the Jobs-tab row. Claude Code follows `CLAUDE.md`, so fixes keep your rules.
 
 | What | Where |
 | --- | --- |
-| Google token, sheet and doc IDs, panel PIN, LinkedIn jobs already opened | `~/.job_pipeline/` (private, outside the project) |
+| Google token, sheet and doc IDs, panel PIN | `~/.job_pipeline/` (private, outside the project; Windows `C:\Users\<you>\.job_pipeline`) |
 | The pipeline's browser profile (its sign-ins) | `~/.job_pipeline/browser-profile-chromium` |
-| Run logs (written first, always complete) | `job_pipeline/logs/` and the monthly Google Doc |
-| Tailored resumes | `job_pipeline/resumes/` (`CompanyName.tex` / `.pdf`) |
-| Screenshots of filled forms | `job_pipeline/screenshots/` |
-| Jobs waiting for the next run | `job_pipeline/data/queue.json` |
-| Your master resume | `job_pipeline/templates/Resume_Template.tex` (edit this to change every future resume) |
-| Rules for Claude Code | `job_pipeline/CLAUDE.md` |
+| Run logs | `logs/` in the project and the monthly Google Doc |
+| Tailored résumés | `resumes/` (`CompanyName.tex` and `.pdf`) |
+| Screenshots of filled forms | `screenshots/` |
+| Jobs waiting for the next run | `data/queue.json` |
+| Your master résumé | `templates/Resume_Template.tex` |
 
-
-## Changes of 21 Dec 2026
-- **Browser:** Chromium is the default (`autoapply/config.py`, `autoapply/browser.py`). Override per run with `AUTOAPPLY_BROWSER=firefox|safari|chrome`.
-- **Review mode:** panel button **Review** (or `python -m autoapply run --review`): fills the form, holds it open, you click Submit and press Continue. The pipeline never clicks Submit in this mode. Rebuild the panel after UI changes: `cd panel && npm install && npm run build`.
-- **LinkedIn switch** in Settings (`LinkedIn` = NO turns LinkedIn off).
-- **Ignored links:** Hirist and Indeed (`IGNORED_HOSTS` in `autoapply/sites.py`). Oracle Recruiting Cloud and njoyn go straight to Manual Apply (`MANUAL_ONLY`); test one Oracle job with `AUTOAPPLY_TRY_ORACLE=1 python -m autoapply fill <link> ...`.
-- **Control panel** shows runs started from the Terminal too (`logs/live-events.jsonl`).
+Set `JOB_PIPELINE_HOME` to keep the private folder somewhere else.

@@ -214,15 +214,17 @@ class Book:
         qs = self.questions(refresh=True)
         have = {canonical_key(q["question"]) for q in qs}
         added = 0
-        for item in S.SENSITIVE_SEEDS:
-            q, ftype, options = (*item, "")[:3]
-            if canonical_key(q) in have:
-                continue
-            self.store.append(S.QA.name, {
-                "ID": self._next_qid(), "Question": q, "Field Type": ftype, "Options Seen": options,
-                "Your Answer": "", "Status": "NEEDS ANSWER", "Times Seen": 0, "Notes": S.SENSITIVE_NOTE,
-            })
-            added += 1
+        for seeds, note in ((S.SENSITIVE_SEEDS, S.SENSITIVE_NOTE), (S.EXTRA_SEEDS, "")):
+            for item in seeds:
+                q, ftype, options = (*item, "")[:3]
+                if canonical_key(q) in have:
+                    continue
+                have.add(canonical_key(q))
+                self.store.append(S.QA.name, {
+                    "ID": self._next_qid(), "Question": q, "Field Type": ftype, "Options Seen": options,
+                    "Your Answer": "", "Status": "NEEDS ANSWER", "Times Seen": 0, "Notes": note,
+                })
+                added += 1
         if added:
             self.store.flush()
         return added

@@ -130,7 +130,7 @@ DEFAULT_SETTINGS = [
     ["LinkedIn pause between pages (seconds)", "30", "Wait between LinkedIn job pages. The run stops on any LinkedIn warning."],
     ["CAPTCHA wait (minutes)", "10", "How long to wait for you to solve a CAPTCHA before moving the job to Manual Apply."],
     ["Never open sites", "naukri.com, hirist.com, indeed.com", "Comma-separated domains the pipeline never opens. Hirist and Indeed links are also ignored in code (not scored, not on Manual Apply)."],
-    ["career-ops folder", "~/career-ops", "Where career-ops is installed on this Mac."],
+    ["career-ops folder", "~/career-ops", "Where career-ops is installed on this computer."],
     ["LinkedIn", "YES", "YES: each run also searches LinkedIn (the lists, titles and URLs below). NO: LinkedIn is never opened, whatever those say."],
     ["career-ops portal scan", "YES", "YES: each run also asks career-ops to scan the company portals in its portals.yml."],
     ["AI model", "claude-sonnet-5-5", "Model for resume tailoring, ATS/HM scores, [[AI: ...]] parts and email labels (API credits). Sonnet is the balance of quality and cost; Opus costs several times more."],
@@ -156,6 +156,24 @@ SEED_QUESTIONS = [
     ("Gender", "dropdown"), ("Veteran Status", "dropdown"), ("Disability Status", "dropdown"),
 ]
 
+
+# More common form questions, added to the Q/A tab for you to answer once, up front. They are the ones that
+# application forms (Workday, Greenhouse, Lever, Ashby, Oracle) ask again and again. Existing rows are never changed.
+EXTRA_SEEDS = [
+    ("Middle Name", "text"), ("Preferred first name", "text"),
+    ("Address Line 1", "text"), ("Address Line 2", "text"), ("City", "text"), ("State / Province", "text"),
+    ("Postal Code", "text"), ("Country", "dropdown"),
+    ("Country Phone Code", "dropdown"), ("Phone Device Type", "dropdown"),
+    ("Current employment status", "dropdown"),
+    ("Highest level of education", "dropdown"), ("School / University", "text"), ("Degree", "text"),
+    ("Field of Study", "text"), ("Graduation year", "text"),
+    ("Skills", "text"), ("Languages you speak", "text"),
+    ("Earliest start date", "text"), ("Preferred work location", "text"),
+    ("Can your notice period be bought out or shortened?", "radio", "Yes | No"),
+    ("Are you willing to work in shifts?", "radio", "Yes | No"),
+    ("Do you have a referral at this company? Referrer name", "text"),
+    ("I agree to receive careers emails with news and events", "checkbox (single)"),
+]
 
 # Questions only you can answer. Claude never invents these: a form field is filled from them only when it
 # asks the same thing (matched by meaning); otherwise the question comes to you. Added to the Q/A tab once,
