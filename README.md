@@ -1,40 +1,120 @@
-# job_pipeline (autoapply)
+# job-pipeline-autoapply
 
-A job-application assistant that runs on your own computer. It finds jobs, scores them against your resume,
-builds a tailored resume PDF for each good match, fills in the application form in a real browser, and then
-**waits for you to review and click Submit**. A Google Sheet is the control panel and the record of everything it does.
+**An AI-assisted job application pipeline that runs on your own computer.** It finds jobs, scores them against your
+résumé, writes a tailored résumé PDF for each good match, fills in the company's application form in a real browser,
+and then **stops so you can check it and click Submit yourself.**
 
-> **Safety first.** The pipeline starts in `DRY RUN`. In **Review mode** it fills the form and stops; it never
-> clicks Submit, you do. It only submits by itself if you set `Settings > Mode = SUBMIT`. Always read what it filled in.
+Your Google Sheet is the control panel: your answers, settings, every job it looked at, every application, and every
+reply it found in Gmail live there.
 
-## What it does
+> **Status:** works end to end for Greenhouse, Lever, Ashby and Workday and many generic forms. Some portals are always
+> handled by hand (see [Supported portals](#supported-portals)). Portals change their pages often, so expect to
+> adjust things. Read [Responsible use](#responsible-use) first.
 
-1. **Finds jobs** from company career portals ([career-ops](https://github.com/career-ops-hq/career-ops) scan) and,
-   optionally, LinkedIn job lists (off by default; set `LinkedIn = NO` in Settings to keep it off).
-2. **Scores each job** (career-ops score, ATS match, hiring-manager view) and skips weak matches, jobs that need
-   more experience than you have, and sites you never want to use.
-3. **Builds a tailored resume** from your own LaTeX template (`templates/Resume_Template.tex`). It reorders and
-   rewords what is true; it does not invent experience.
-4. **Fills the application form**: Greenhouse, Lever, Ashby, Workday and generic forms. It reads each
-   answer back to check it took, and learns your answers in the Q/A tab of the sheet.
-5. **Handles logins**: Google sign-in, portal passwords, account creation, and email verification codes or links from Gmail.
-   In Review mode it can also wait while you create an account yourself, then carry on.
-6. **Tracks everything** in a Google Sheet (jobs, applications, rejected, Q/A, settings) and in run logs.
-7. **Control panel** (web page on `localhost:8790`, PIN protected): Start, Dry run, **Review**, Submit, Stop, Continue.
+---
 
-Portals that need a human (Oracle HCM, njoyn, Hirist, Indeed) are marked **Manual** and left for you.
+## Contents
+
+- [How it works](#how-it-works) · [Features](#features) · [Supported portals](#supported-portals)
+- [Modes: Dry run, Review, Submit](#modes-dry-run-review-submit)
+- [Requirements](#requirements) · [career-ops](#career-ops-job-scanning-and-scoring) · [Quick start](#quick-start)
+- [Everyday use](#everyday-use) · [Command reference](#command-reference) · [Control panel](#control-panel)
+- [Configuration](#configuration) · [Security and privacy](#security-and-privacy) · [Project layout](#project-layout)
+- [Documentation](#documentation) · [Tests](#tests) · [FAQ](#faq) · [Known limits](#known-limits)
+- [Contributing](#contributing) · [Responsible use](#responsible-use) · [License](#license)
+
+---
+
+## How it works
+
+```
+ career-ops portal scan ─┐
+ LinkedIn job lists ─────┼─►  job links ─►  duplicate / rejected check ─►  read the job description
+ jobs you add by hand ───┘                                                          │
+                                                                                    ▼
+   Gate 1: career-ops score ≥ 4.0  ─►  experience check (e.g. "7+ years")  ─►  tailor your résumé (LaTeX → PDF)
+                                                                                    │
+                                          Gate 2/3: ATS score ≥ 3.9, hiring-manager score ≥ 3.0
+                                                                                    ▼
+   open the application form ─► log in / create account (Google, password, emailed code) ─► fill every page
+                                                                                    │
+                      read every answer back to check it took ─► unknown question? it goes to your Q/A tab
+                                                                                    ▼
+                                      REVIEW: the browser stays open ─► you check it and click Submit
+                                                                                    ▼
+                      sheet updated (Jobs, Applications, Run Log) ─► Gmail replies matched to your applications
+```
+
+1. **Find.** Jobs come from [career-ops](https://github.com/career-ops-hq/career-ops) (it scans company career portals),
+   from your LinkedIn job lists (optional, off by default), or from links you give it.
+2. **Filter.** Jobs you already applied to, rejected jobs, blocked sites and jobs that need more experience than you have
+   are dropped before any money is spent.
+3. **Score.** career-ops scores the job from 1 to 5. Your tailored résumé must then clear an ATS score and a
+   hiring-manager score. Below any gate the job is skipped, and the reason is written in the sheet.
+4. **Tailor.** Your master résumé (`templates/Resume_Template.tex`) is reworded and reordered for the job, and built into
+   a two-page PDF. It only rewords facts already in your résumé; it does not add employers, titles, dates or numbers.
+5. **Fill.** A real browser (Playwright's Chromium, own profile) opens the form. Every answer comes from your **Q/A** tab.
+   After filling, each field is read back and compared with the intended answer.
+6. **Ask.** A question it has not seen is added to the Q/A tab and the job waits. You answer once and it is reused.
+7. **Hand over.** In Review mode the form stays open with everything filled. **You click Submit.**
+8. **Record.** Every step is written to the sheet and to the run log. Replies in Gmail update each application's outcome.
+
+## Features
+
+- **Tailored résumé per job** from your own LaTeX template, with ATS and hiring-manager scoring.
+- **Form filling across multi-page forms**, with read-back checks, dropdown and tick-box matching, and file upload.
+- **One Q/A tab for every answer.** Questions are matched by meaning, so the same answer serves different wordings.
+- **Account handling.** Google sign-in, one portal password, automatic account creation on supported portals, and
+  verification codes or links read from Gmail (read-only). In Review mode you can create an account yourself and the
+  pipeline carries on once you are signed in.
+- **Review mode.** It never clicks Submit; it hands you a filled form.
+- **Control panel** (a web page on your computer, PIN protected) with Start, Dry run, Review, Stop, Continue and Retry,
+  live progress and history.
+- **Reply tracking.** Gmail replies are matched to applications (confirmation, assessment, interview, offer, rejection).
+- **Safety rails.** Score gates, a per-run cap, blocked and ignored sites, a duplicate check, CAPTCHAs never solved
+  automatically, and passwords and codes masked in every log.
+- **Runs on macOS, Windows and Linux.**
+
+## Supported portals
+
+| Portal | How it is handled |
+| --- | --- |
+| Greenhouse, Lever, Ashby | Filled automatically |
+| Workday (`myworkdayjobs.com`) | Filled automatically, including My Information, My Experience and the question pages. Account creation and email verification are handled; you can also create the account yourself |
+| Generic company forms | Filled when the fields can be read; if not, the job goes to **Manual Apply** |
+| Instahyre, Wellfound | One-click apply |
+| Oracle Recruiting Cloud (`*.oraclecloud.com`), njoyn | Always **Manual Apply** (they need an account and an emailed code at every step). Test one with `AUTOAPPLY_TRY_ORACLE=1` |
+| LinkedIn Easy Apply, Naukri | Skipped |
+| Hirist, Indeed links | Ignored (not scored, not opened) |
+| Phone (SMS) codes, CAPTCHAs | Handed to you |
+
+The list of ignored and blocked sites is a setting (`Never open sites`) plus `IGNORED_HOSTS` and `MANUAL_ONLY` in `autoapply/sites.py`.
+
+## Modes: Dry run, Review, Submit
+
+| Mode | What it does | Who clicks Submit |
+| --- | --- | --- |
+| **Dry run** (default) | Scores, builds résumés and fills every page, but stops before the final Submit | nobody |
+| **Review** | Same, then holds the filled browser window open and waits | **you** |
+| **Submit** (`Settings > Mode = SUBMIT`) | Clicks Submit itself after the checks pass, at most the `Max submissions per run` | the pipeline |
+
+Start with Dry run, then Review. Move to Submit only when you trust the results.
 
 ## Requirements
 
 | Needs | Notes |
 | --- | --- |
-| macOS, Linux or Windows 10/11 | Developed on macOS (Apple Silicon). Windows is supported, see [Windows](#windows). Notifications work on all three. |
+| macOS, Linux or Windows 10/11 | Developed on macOS (Apple Silicon). Windows is supported, see [Windows](#windows). Notifications work on all three |
 | Python 3.11+ | `python3 --version` |
 | Node.js 18+ | For the control panel build and for career-ops |
-| LaTeX (`pdflatex`) | For resume PDFs. macOS: `brew install --cask basictex` then `sudo tlmgr install lmodern enumitem titlesec xcolor colortbl hyperref`. Windows: MiKTeX (`winget install MiKTeX.MiKTeX`). Linux: `sudo apt install texlive-latex-extra lmodern` |
-| A Google account | Sheet, Gmail (verification codes) and Docs (run log) through your own OAuth client |
-| Anthropic API key | Resume tailoring, scoring and answer help. Billed to you. |
-| Claude Code (optional) | career-ops scoring runs it in the background |
+| LaTeX (`pdflatex`) | For résumé PDFs. macOS: `brew install --cask basictex` then `sudo tlmgr install lmodern enumitem titlesec xcolor colortbl hyperref`. Windows: MiKTeX (`winget install MiKTeX.MiKTeX`). Linux: `sudo apt install texlive-latex-extra lmodern` |
+| A Google account | Sheet, Gmail (verification codes) and Docs (run log), through your own OAuth client |
+| Anthropic API key | Résumé tailoring, scoring and answer help. Billed to you |
+| Claude Code and a Claude plan | career-ops scoring runs it in the background |
+| A screen | A run opens a real browser window, so it can't run on a server without a display |
+
+**What it costs:** the software is free. You pay for your Anthropic API usage (résumé tailoring and scoring calls) and
+for the Claude plan career-ops uses. Both grow with the number of jobs you process, so use `Max submissions per run`.
 
 ## career-ops (job scanning and scoring)
 
@@ -71,13 +151,15 @@ cd panel && npm install && npm run build && cd ..   # control panel (once)
 python -m autoapply doctor                 # lists what is done and what is missing
 ```
 
-Then follow **[SETUP.md](SETUP.md)**, a step-by-step guide for macOS, Windows and Linux. The one-time steps are:
+Then follow **[SETUP.md](SETUP.md)**, a step-by-step guide for macOS, Windows and Linux (about 1 to 1.5 hours the first
+time). The one-time steps are:
 
 1. Create a Google OAuth client (Desktop app) and save it as `~/.job_pipeline/google_oauth_client.json`.
    Set the consent screen to **In production**, otherwise the token expires every 7 days.
 2. `python -m autoapply setup` creates the Google Sheet and the log doc.
-3. Fill the **Login / Q/A / Settings** tabs of the sheet (name, contact, notice period, salary, locations). Every tab, setting and starting question is listed in [docs/SHEET.md](docs/SHEET.md).
-4. Replace `templates/Resume_Template.tex` with **your** resume in the same LaTeX layout (it ships with a fictional
+3. Fill the **Login / Q/A / Settings** tabs of the sheet (name, contact, notice period, salary, locations). Every tab,
+   setting and starting question is listed in [docs/SHEET.md](docs/SHEET.md).
+4. Replace `templates/Resume_Template.tex` with **your** résumé in the same LaTeX layout (it ships with a fictional
    "Jane Doe" example).
 5. `python -m autoapply browser-login` once to sign in to Google in the pipeline's browser.
 6. Install career-ops in `~/career-ops` and onboard it (SETUP.md step 8).
@@ -122,71 +204,155 @@ python -m autoapply panel          # then open http://localhost:8790
 ```
 
 In the panel pick **Dry run** (fill, never submit) or **Review** (fill, then hand the browser to you), and press **Start**.
-Command line equivalents:
 
-```bash
-python -m autoapply run --review                 # full run, you click Submit
-python -m autoapply run --dry-run                # full run, nothing submitted
-python -m autoapply fill "<job url>" --company "Acme" --role "Backend Engineer" \
-       --resume resumes/Acme.pdf --review        # test one form
-python -m autoapply check-replies                # read Gmail for replies to applications
-```
+## Command reference
 
-## Browser
+All commands are run as `python -m autoapply <command>` inside the activated environment.
 
-The pipeline drives its **own** browser profile in `~/.job_pipeline/`, separate from your everyday browser.
-The default is Playwright Chromium with the usual automation flags removed, so Google sign-in works.
-Change it with `AUTOAPPLY_BROWSER=firefox|webkit|chrome` (empty means Chromium).
-Only one run can use a profile at a time; if you see "profile already in use", close the other window or run
-`pkill -f job_pipeline/browser-profile` (macOS/Linux) or close it in Task Manager (Windows).
+| Command | What it does |
+| --- | --- |
+| `doctor` | Checks every setup step and prints the fix for anything missing |
+| `setup` | Signs in to Google once and creates the sheet and the log doc |
+| `check` | Lists what is still missing in the sheet (Login, Q/A, Settings) |
+| `browser-login` | Opens the pipeline's browser so you can sign in to Google and LinkedIn once |
+| `run` | The full run: scan, score, résumé, fill. Add `--dry-run` (never submit) or `--review` (you click Submit) |
+| `fill "<url>" --company C --role R --resume file.pdf` | Fills one form. Add `--review` to keep it open for you |
+| `panel` | Starts the control panel. `--set-pin` changes the PIN, `--port N` changes the port |
+| `linkedin-scan` | Reads your LinkedIn job lists and lists jobs with an external Apply link |
+| `check-replies` | Reads Gmail for replies to your applications |
+| `learn "<url>"` | Opens a form, lets you fill it by hand, and saves what you typed to the Q/A tab |
+| `log-test` / `sync-logs` | Tests the Google log doc / pushes local logs to it |
 
-## Settings you will want
+Useful options: `--headless` hides the browser, `--offline` runs without Google (in-memory sheet, local log only).
 
-Set these in the sheet's **Settings** tab: `Mode` (DRY RUN / SUBMIT), `LinkedIn` (YES/NO), `Max submissions per run`,
-`Never open sites`, score gates, and your target locations. State lives in `~/.job_pipeline/` (override with
-`JOB_PIPELINE_HOME`); your sheet, tokens, logs and resumes are never part of this repository.
+## Control panel
+
+`python -m autoapply panel` serves a web page at **http://localhost:8790** (PIN on first start). It shows the current
+step, the current job with its scores, today's counts and the live log, plus **History** for every application and past
+run. Buttons: **Start**, **Dry run**, **Review**, **Stop** (finishes the current step), **Continue** (after you solve a
+CAPTCHA, create an account or finish a Review), **Retry failed** and **Retry** per job. Five wrong PINs lock it for
+5 minutes. It also shows runs started from the terminal. To open it from your phone, use `http://<computer address>:8790`
+on the same Wi-Fi.
+
+## Configuration
+
+| Where | What |
+| --- | --- |
+| **Google Sheet > Settings** | Mode, score gates, limits, LinkedIn options, blocked sites, career-ops folder, AI model. Every row is explained in [docs/SHEET.md](docs/SHEET.md) |
+| **Google Sheet > Q/A** | Your answers to application questions |
+| **Google Sheet > Login** | Your Gmail ID, portal email and one portal password |
+| `templates/Resume_Template.tex` | Your master résumé |
+
+Environment variables:
+
+| Variable | Meaning |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Your Anthropic API key (required for tailoring and scoring) |
+| `AUTOAPPLY_BROWSER` | `chromium` (default, also used when empty), `firefox`, `webkit`/`safari`, or `chrome`. Each has its own profile |
+| `JOB_PIPELINE_HOME` | Where the private state lives (default `~/.job_pipeline`) |
+| `AUTOAPPLY_TRY_ORACLE` | Set to `1` to let the pipeline try Oracle Recruiting Cloud instead of handing it to you |
+| `AUTOAPPLY_FAKE_AI` | Set by the tests so they make no real API calls |
+
+### Browser
+
+The pipeline drives its **own** browser profile in `~/.job_pipeline/`, separate from your everyday browser. The default
+is Playwright Chromium with the usual automation flags removed, so Google sign-in works. Only one run can use a profile at
+a time. If you see "profile already in use", close the other window or run `pkill -f job_pipeline/browser-profile`
+(macOS/Linux) or close "Chrome for Testing" in Task Manager (Windows).
+
+## Security and privacy
+
+- **Everything runs on your computer.** There is no server of ours. Your résumé text and the job descriptions are sent to
+  the Anthropic API to tailor and score; Google receives only the sheet and doc the pipeline creates.
+- **Google permissions are minimal:** files the pipeline itself creates in your Drive, and **read-only** Gmail. It cannot
+  send, delete or change mail.
+- **Secrets stay out of the project.** The Google token, OAuth client file, panel PIN and browser profile live in
+  `~/.job_pipeline/`. `.gitignore` also keeps `data/`, `resumes/`, `logs/`, screenshots and tokens out of git.
+- **Passwords and codes are masked** (`****`) in the run log. Your portal password sits in your private Google Sheet:
+  keep the sheet private and use a password that is not your Gmail password.
+- **Never commit** `~/.job_pipeline/`, your tailored résumés or your screenshots. Never paste your API key into a chat or an issue.
+- The panel listens on your computer. Its PIN stops other people on your Wi-Fi; do not expose the port to the internet.
 
 ## Project layout
 
 ```
-autoapply/            pipeline package
-  run.py              the full run: scan, score, resume, fill
+autoapply/            the pipeline package
+  run.py              the full run: scan, score, résumé, fill
   pipeline.py         one job end to end
   forms/              form reading and filling (generic engine, Workday)
-  auth/               login, account creation, email codes
+  auth/               login, account creation, emailed codes
   resume/             LaTeX template parsing and tailoring
-  sheet/              Google Sheet access
+  sheet/              Google Sheet access and its layout
+  logs/               local run log and the monthly Google Doc
+  mail/               Gmail reading and reply matching
   panel/              FastAPI backend of the control panel
 panel/                React (Vite) control panel
-templates/            resume template (replace with yours)
-tests/                pytest suite, with mock job portals
+templates/            résumé template (replace with yours)
+docs/                 SHEET.md: every tab, setting and question
+tests/                pytest suite with mock job portals
 tools/                helper scripts
 SETUP.md              step-by-step setup
 CLAUDE.md             rules for Claude Code if you let it help with changes
 ```
+
+## Documentation
+
+- **[SETUP.md](SETUP.md)**: step-by-step setup for macOS, Windows and Linux, with a check after every step.
+- **[docs/SHEET.md](docs/SHEET.md)**: every Google Sheet tab, every setting, and all starting questions.
+- **[CLAUDE.md](CLAUDE.md)**: the rules the code follows (gates, never submit in review, what is logged).
 
 ## Tests
 
 ```bash
 python -m pytest -q tests
 ```
+About 180 tests, around 10 minutes. They use local mock portals and need Playwright's Chromium. `AUTOAPPLY_FAKE_AI=1`
+is set by the tests, so they make no API calls.
 
-Most tests use local mock portals and need Playwright's Chromium. `AUTOAPPLY_FAKE_AI=1` avoids real API calls
-(the tests set it).
+## FAQ
+
+**Will it apply to jobs without asking me?** Not unless you set `Mode = SUBMIT` and start a run without Review. In
+Dry run and Review modes it never clicks Submit.
+
+**Does it lie on my application?** It must not. Tailoring only rewords and reorders what is in your own résumé, and
+every form answer comes from your Q/A tab. Read every application before you submit it.
+
+**Why does it stop and ask me questions?** A question it has never seen is added to the Q/A tab. Answer it once, set
+`READY`, and run again; it is reused for every later job.
+
+**A portal asks me to create an account.** In Review mode create it yourself in the browser window; the pipeline waits
+(up to 30 minutes), sees you are signed in, and continues.
+
+**Jobs show "Page couldn't be read".** Often your Claude usage limit is used up and the message shows when it resets.
+Stop the run and start it again after the reset.
+
+**Google says "This browser or app may not be secure".** Skip the Google sign-in in `browser-login`. Portals then use the
+Login-tab email and password, and Gmail is read through the API token.
+
+**Can it run on a schedule?** Not yet. Start runs from the panel or the command line.
+
+**Can I use it outside India or for non-engineering jobs?** Yes with changes: the experience check, default locations and
+sample answers assume a software role in India. Edit them in Settings and `autoapply/experience.py`.
 
 ## Known limits
 
-- Tuned for software-engineering roles in India; the experience gate and default locations assume this. Change them in Settings and in `autoapply/experience.py`.
-- Oracle HCM, njoyn and iframe-based forms are manual.
-- Review mode stops at the first page that needs you; fix it, click Save and Continue yourself, and re-run.
-- Portals change their pages often. Expect to adjust selectors.
+- Oracle HCM, njoyn and iframe-based forms are handled by hand.
+- Review mode stops at the first page that needs you; fix it, click Save and Continue yourself, and run it again.
+- Portals change their pages often. Expect to adjust selectors, and please report forms that break.
+- The Windows port has had less testing than macOS.
+
+## Contributing
+
+Contributions are welcome. Open an issue before a large change, keep the safety rules (never submit in Review mode,
+never log secrets, never invent résumé content), add a test for what you fix, and run `python -m pytest -q tests`.
+Do not include real names, addresses, résumés or screenshots in issues or pull requests.
 
 ## Responsible use
 
 You are responsible for what you submit and for following each site's terms of service. Review every application.
-Do not use this to spam employers, to misstate your experience, or to scrape sites that forbid it. LinkedIn
-automation is off by default because it can get your account restricted.
+Do not use this to spam employers, to misstate your experience, or to scrape sites that forbid it. LinkedIn automation is
+off by default because it can get your account restricted. The software is provided as is, without warranty.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Contributions are welcome: open an issue before a large change, and run the tests.
+MIT, see [LICENSE](LICENSE).

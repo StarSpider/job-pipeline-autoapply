@@ -384,6 +384,66 @@ Some portals can't be automated and are always left for you: Oracle Recruiting C
 
 ---
 
+## Setup checklist
+
+Tick these off as you go. If a box is not ticked, `python -m autoapply doctor` shows which step to redo.
+
+- [ ] Python 3.11+, Node.js, Git and LaTeX installed (step 1)
+- [ ] Code cloned, `.venv` created and active, packages and Chromium installed, panel built (step 2)
+- [ ] `ANTHROPIC_API_KEY` set (step 3)
+- [ ] Google project with four APIs enabled, consent screen **In production**, OAuth client file saved (step 4)
+- [ ] `python -m autoapply setup` finished and printed the sheet link (step 5)
+- [ ] Login, Q/A and Settings tabs filled; Mode still `DRY RUN` (step 6)
+- [ ] Your résumé is in `templates/Resume_Template.tex` and `doctor` says it compiles (step 7)
+- [ ] career-ops installed in `~/career-ops` and onboarded (step 8)
+- [ ] `browser-login` finished with `Saved.` (step 9)
+- [ ] `doctor` all OK and the tests pass (step 10)
+- [ ] One form tested with `fill ... --review` (step 11)
+- [ ] First Review run from the panel (step 12)
+
+## What you should see
+
+| After | You should see |
+| --- | --- |
+| `python -m autoapply doctor` | A list where each line starts with OK, WARN or FIX and the step number; at the end all required lines are OK |
+| `python -m autoapply setup` | A browser tab asking you to approve access, then two links: the sheet and the log doc |
+| Opening the sheet | Nine tabs along the bottom; **Q/A** already holds about 25 questions with `NEEDS ANSWER` |
+| `python -m autoapply browser-login` | A Chromium window with two tabs, then `Saved.` in the terminal after you press Enter |
+| `fill ... --review` | A browser window with the form filled, then a terminal message "The form is filled and open in the browser window. Nothing has been submitted." |
+| `python -m autoapply panel` | `http://localhost:8790` printed in the terminal, and a PIN page in your browser |
+| A Review run | A job card in the panel, the form filling in the browser, then an alert asking you to check it and click Continue |
+
+## Common first-time mistakes
+
+1. **Forgetting to activate the environment.** `command not found: python` or `No module named ...` means the prompt does not
+   start with `(.venv)`. Activate it again (step 2).
+2. **Leaving the Google consent screen on "Testing".** Sign-in works at first and breaks after 7 days. Set it to **In production**.
+3. **Putting the API key in a file in the project.** Use the environment variable only.
+4. **Running the panel and `fill` together.** They share one browser profile. Stop one before starting the other.
+5. **Switching Mode to SUBMIT too early.** Do several Dry run and Review runs first, and read every screenshot.
+6. **Editing the résumé template without keeping its macros.** Keep `\roleX`, `\lb`, `\proj`, `\edu` and the section titles, or tailoring can't read it.
+7. **Answering a question with different words than the options.** For dropdowns and radios type the option exactly, or give fallbacks with `|`.
+8. **Closing the terminal while a run is going.** The run stops. Keep the window open.
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| **Dry run** | Fills forms but never submits |
+| **Review mode** | Fills a form, keeps the browser open, and waits for you to check it and click Submit |
+| **ATS score** | How well your résumé matches the job description for automated résumé screening, out of 5 |
+| **HM score** | How the résumé looks to a hiring manager, out of 5 |
+| **Gate** | A minimum score a job must pass to continue (career-ops 4.0, ATS 3.9, HM 3.0 by default) |
+| **Q/A tab** | The sheet tab holding your saved answers to application questions |
+| **Manual Apply** | The sheet tab listing jobs you must apply to yourself |
+| **OAuth client** | The Google "app" you create in step 4 so the pipeline can use your sheet and Gmail |
+| **venv / `.venv`** | The private Python environment for this project |
+| **career-ops** | A separate open-source job-search agent that scans portals and scores postings |
+| **Playwright** | The tool that drives the browser; the pipeline uses its own Chromium with its own profile |
+
+
+---
+
 ## Troubleshooting
 
 | Problem | What to do |

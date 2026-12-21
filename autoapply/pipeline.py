@@ -75,9 +75,9 @@ def process_job(browser_context, job: Job, ctx: Context) -> Outcome:
         record(ctx, job, out)
         return out
     if job.site == "oraclehcm" and not os.environ.get("AUTOAPPLY_TRY_ORACLE"):   # set it to test one Oracle job
-        # Oracle Recruiting Cloud: its apply page needs an account made by hand and, on 2026-12-19, crashed the
-        # automated Chrome twice (EXC_BREAKPOINT right after "Apply" was clicked). Hand it to you with the link.
-        out = Outcome("MANUAL", "Oracle Recruiting Cloud needs a hand-made account and crashes the automated browser: "
+        # Oracle Recruiting Cloud: its apply flow needs an email code at every step and a new account, so it is
+        # handed to you with the link. Test it with AUTOAPPLY_TRY_ORACLE=1 (see the README).
+        out = Outcome("MANUAL", "Oracle Recruiting Cloud needs an account and a code emailed to you at every step: "
                                 "apply with the link (the tailored resume is ready)")
         ctx.log.step("Oracle Recruiting Cloud is applied for by hand; not opened by the pipeline", stage="Route")
         record(ctx, job, out)

@@ -23,7 +23,7 @@ IGNORED_HOSTS = ("hirist.com", "hirist.tech", "indeed.com")
 # Portals that always need an account made by hand (or crash the automated browser): the job goes straight to
 # Manual Apply with its link, without spending anything on scoring or a resume.
 MANUAL_ONLY = {
-    "oraclehcm": "Oracle Recruiting Cloud needs a hand-made account and crashes the automated browser: "
+    "oraclehcm": "Oracle Recruiting Cloud needs an account and a code emailed to you at every step: "
                  "apply with the link",
     "njoyn": "This portal needs an account made by hand before applying: apply with the link",
 }
